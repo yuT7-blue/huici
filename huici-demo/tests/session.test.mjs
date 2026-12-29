@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { applyOperation, createInitialState, normalizeTime, SessionError, validateOperation } from "../app/lib/session.ts";
+import {
+  applyOperation,
+  computeOperationTimestamp,
+  createInitialState,
+  normalizeTime,
+  reconcilePending,
+  SessionError,
+  validateOperation,
+} from "../app/lib/session.ts";
 
 const startAt = 1_000_000;
 const start = (id = "session-1") => applyOperation(createInitialState(), {
@@ -166,4 +174,36 @@ test("older session events cannot move state backwards in time", () => {
   state = applyOperation(state, { id: "newer", type: "update-next-step", occurredAt: occurredAt + 60_000, payload: { nextStep: "新进展", sessionId: "session" } }, syncAt);
   assert.throws(() => applyOperation(state, { id: "older", type: "finish", occurredAt: occurredAt + 10_000, payload: { sessionId: "session" } }, syncAt), { status: 409 });
   assert.equal(state.session.nextStep, "新进展");
+});
+
+test("reconcilePending discards conflicting stale commands while preserving valid queued notes", () => {
+  const baseAt = Date.UTC(2026, 11, 28, 8, 0, 0);
+  let serverState = applyOperation(createInitialState(), {
+    id: "server-session",
+    type: "start",
+    occurredAt: baseAt,
+    payload: { title: "服务端任务", nextStep: "第一步", durationMinutes: 25 },
+  }, baseAt);
+  serverState = applyOperation(serverState, {
+    id: "server-step",
+    type: "update-next-step",
+    occurredAt: baseAt + 5000,
+    payload: { sessionId: "server-session", nextStep: "服务端已更新" },
+  }, baseAt + 5000);
+  const queue = [
+    { id: "stale-finish", type: "finish", payload: { sessionId: "old-session" }, occurredAt: baseAt + 6000 },
+    { id: "queued-note", type: "add-note", payload: { text: "离线时记下的念头", sessionId: "old-session" }, occurredAt: baseAt + 7000 },
+  ];
+  const { state, remaining } = reconcilePending(serverState, queue, baseAt + 8000);
+  assert.equal(state.session.id, "server-session");
+  assert.equal(state.notes.length, 1);
+  assert.equal(state.notes[0].text, "离线时记下的念头");
+  assert.deepEqual(remaining.map((op) => op.id), ["queued-note"]);
+});
+
+test("computeOperationTimestamp absorbs minor cross-device clock skew within server bounds", () => {
+  const now = Date.UTC(2026, 11, 28, 8, 0, 0);
+  assert.equal(computeOperationTimestamp(now - 5000, now), now);
+  assert.equal(computeOperationTimestamp(now + 3000, now), now + 3000);
+  assert.equal(computeOperationTimestamp(now + 600_000, now), now + 240_000);
 });

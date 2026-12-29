@@ -1,0 +1,277 @@
+<section id="huici-ui-skill-shortlist" aria-label="回此 UI Skill 对比">
+  <header class="skill-heading">
+    <h2>哪些 UI Skill 值得用在回此</h2>
+  </header>
+
+  <div class="skill-list">
+    <section class="skill-summary" aria-labelledby="huici-skill-review">
+      <span class="skill-purpose">找出最该改的地方</span>
+      <h3 id="huici-skill-review">better-interface</h3>
+      <p>审查布局、可访问性、文字和视觉细节，按影响排序。</p>
+      <p class="text-muted">回此可用它检查 Windows 小窗的入口是否会被长任务内容挤出可视区域。</p>
+    </section>
+    <section class="skill-summary" aria-labelledby="huici-skill-writing">
+      <span class="skill-purpose">让失误容易恢复</span>
+      <h3 id="huici-skill-writing">better-writing</h3>
+      <p>改按钮、空状态和报错，让每条提示都能指向下一步。</p>
+      <p class="text-muted">配对码失效就告诉人去电脑重新复制，回手机点粘贴。</p>
+    </section>
+    <section class="skill-summary" aria-labelledby="huici-skill-system">
+      <span class="skill-purpose">统一两端的样式</span>
+      <h3 id="huici-skill-system">UI/UX Pro Max</h3>
+      <p>提供配色、字体、版式和交互规则作为设计参考。</p>
+      <p class="text-muted">统一主按钮、正文和错误色。回此的 Java Views 和 Tkinter 需要各自实现。</p>
+    </section>
+    <section class="skill-summary" aria-labelledby="huici-skill-android">
+      <span class="skill-purpose">做得像原生安卓</span>
+      <h3 id="huici-skill-android">Android Material Guidelines</h3>
+      <p>核对系统栏、按钮触控区域、深色模式和字体放大。</p>
+      <p class="text-muted">社区 Skill；回此可配合官方 Views 文档，检查小屏与键盘打开时的布局。</p>
+    </section>
+  </div>
+
+  <hr>
+  <div class="skill-example-heading">
+    <h3>回此的改造示意</h3>
+    <div class="viz-row" role="group" aria-label="模拟配对页状态">
+      <button type="button" class="btn" data-example="expired" aria-pressed="true">配对码失效</button>
+      <button type="button" class="btn" data-example="timeout" aria-pressed="false">连接超时</button>
+    </div>
+  </div>
+
+  <div class="viz-dotted-background skill-preview-area">
+    <section class="skill-preview" aria-label="Windows 小窗设计示意">
+      <div class="skill-window-bar">
+        <span>回此 · Windows</span>
+        <span class="skill-lamp"><span aria-hidden="true"></span>联动已启动</span>
+      </div>
+      <div class="skill-window-body">
+        <h3>连接安卓手机</h3>
+        <p class="skill-preview-detail">电脑和手机连接同一局域网。</p>
+        <button type="button" class="skill-action" data-copy>复制配对码</button>
+        <p class="skill-pc-state" data-pc-status role="status">等待手机配对</p>
+      </div>
+    </section>
+
+    <section class="skill-preview" aria-label="安卓配对页设计示意">
+      <div class="skill-window-bar"><span>回此 · 安卓</span></div>
+      <div class="skill-window-body">
+        <h3>连接 Windows</h3>
+        <label class="skill-pair-label" for="huici-scout-code">配对码</label>
+        <input id="huici-scout-code" type="text" value="回此示例配对码" aria-invalid="true"
+               aria-describedby="huici-scout-problem">
+        <div class="skill-edit-actions">
+          <button type="button" data-paste>粘贴</button>
+          <button type="button" data-clear>清空</button>
+        </div>
+        <div class="skill-problem" data-problem id="huici-scout-problem" role="status">
+          <strong data-problem-title>配对码已失效</strong>
+          <span data-problem-detail>在电脑重新复制配对码，回到这里点「粘贴」。</span>
+        </div>
+        <button type="button" class="skill-action" data-connect>连接 Windows</button>
+      </div>
+    </section>
+  </div>
+</section>
+
+<style>
+  #huici-ui-skill-shortlist .skill-heading { margin-bottom: calc(var(--font-size-base) * .9); }
+  #huici-ui-skill-shortlist .skill-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(var(--font-size-base) * 1.7);
+    row-gap: calc(var(--font-size-base) * .9);
+  }
+  #huici-ui-skill-shortlist .skill-summary {
+    padding-top: calc(var(--font-size-base) * .8);
+    border-top: 1px solid var(--border);
+    display: grid;
+    align-content: start;
+    gap: calc(var(--font-size-base) * .35);
+  }
+  #huici-ui-skill-shortlist .skill-purpose {
+    color: var(--muted-foreground);
+    font-weight: 500;
+  }
+  #huici-ui-skill-shortlist h3 { overflow-wrap: anywhere; }
+  #huici-ui-skill-shortlist hr { margin: calc(var(--font-size-base) * 1.35) 0 calc(var(--font-size-base) * .8); }
+  #huici-ui-skill-shortlist .skill-example-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: calc(var(--font-size-base) * .7);
+    margin-bottom: calc(var(--font-size-base) * .65);
+  }
+  #huici-ui-skill-shortlist .skill-preview-area {
+    padding: 14px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 14px;
+  }
+  #huici-ui-skill-shortlist .skill-preview {
+    --p-surface: light-dark(#f9fbf7, #17201b);
+    --p-chrome: light-dark(#eaf0e9, #26342c);
+    --p-line: light-dark(#cedbd2, #43564b);
+    --p-text: light-dark(#1f342a, #e4f0e9);
+    --p-muted: light-dark(#4b6557, #acc4b4);
+    --p-main: light-dark(#275741, #b5dec7);
+    --p-on-main: light-dark(#fff, #183428);
+    --p-error: light-dark(#8c352a, #ffbaa9);
+    --p-error-bg: light-dark(#f8e9e3, #432c27);
+    background: var(--p-surface);
+    color: var(--p-text);
+    border: 1px solid var(--p-line);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 22px light-dark(#274a3112, #0004);
+    font-family: system-ui, "Microsoft YaHei UI", sans-serif;
+    word-break: break-word;
+  }
+  #huici-ui-skill-shortlist .skill-window-bar {
+    min-height: 38px;
+    padding: 6px 14px;
+    box-sizing: border-box;
+    background: var(--p-chrome);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  #huici-ui-skill-shortlist .skill-lamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--p-main);
+  }
+  #huici-ui-skill-shortlist .skill-lamp span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  #huici-ui-skill-shortlist .skill-window-body {
+    padding: 17px 15px;
+    display: grid;
+    gap: 8px;
+    font-size: 14px;
+  }
+  #huici-ui-skill-shortlist .skill-window-body h3 {
+    color: var(--p-text);
+    font-size: 20px;
+    line-height: 1.3;
+    font-weight: 650;
+    margin: 0;
+  }
+  #huici-ui-skill-shortlist .skill-preview-detail,
+  #huici-ui-skill-shortlist .skill-pc-state { color: var(--p-muted); }
+  #huici-ui-skill-shortlist .skill-pair-label { color: var(--p-text); font-weight: 600; }
+  #huici-ui-skill-shortlist .skill-preview button,
+  #huici-ui-skill-shortlist .skill-preview input {
+    color: var(--p-text);
+    background: var(--p-chrome);
+    border: 1px solid var(--p-line);
+    border-radius: 9px;
+    padding: 7px 9px;
+    font: inherit;
+    min-width: 0;
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+  #huici-ui-skill-shortlist .skill-preview input {
+    background: var(--p-surface);
+    width: 100%;
+    font-size: 16px;
+  }
+  #huici-ui-skill-shortlist .skill-preview .skill-action {
+    background: var(--p-main);
+    border-color: var(--p-main);
+    color: var(--p-on-main);
+    font-weight: 650;
+  }
+  #huici-ui-skill-shortlist .skill-edit-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  #huici-ui-skill-shortlist .skill-problem {
+    padding: 8px 9px;
+    border-radius: 8px;
+    color: var(--p-error);
+    background: var(--p-error-bg);
+    display: grid;
+    gap: 2px;
+    font-size: 13px;
+  }
+  #huici-ui-skill-shortlist .skill-problem[data-ok="true"] {
+    color: var(--p-text);
+    background: var(--p-chrome);
+  }
+  @media (max-width: 530px) {
+    #huici-ui-skill-shortlist .skill-list,
+    #huici-ui-skill-shortlist .skill-preview-area { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+
+<script>
+  (() => {
+    const root = document.getElementById("huici-ui-skill-shortlist");
+    const modes = [...root.querySelectorAll("[data-example]")];
+    const field = root.querySelector("#huici-scout-code");
+    const issue = root.querySelector("[data-problem]");
+    const title = root.querySelector("[data-problem-title]");
+    const detail = root.querySelector("[data-problem-detail]");
+    const pcStatus = root.querySelector("[data-pc-status]");
+    const exampleCode = "回此示例新配对码";
+    const statuses = {
+      expired: ["配对码已失效", "在电脑重新复制配对码，回到这里点「粘贴」。"],
+      timeout: ["连接电脑超时", "确认两台设备在同一局域网，再点「连接 Windows」重试。"]
+    };
+    let scenario = "expired";
+    let hasCopied = false;
+
+    function setPhoneStatus(message, hint, valid) {
+      title.textContent = message;
+      detail.textContent = hint;
+      issue.dataset.ok = String(valid);
+      field.setAttribute("aria-invalid", String(!valid));
+    }
+
+    function showScenario(mode) {
+      scenario = mode;
+      hasCopied = false;
+      field.value = "回此示例配对码";
+      pcStatus.textContent = "等待手机配对";
+      modes.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.example === mode)));
+      setPhoneStatus(...statuses[mode], false);
+    }
+
+    modes.forEach((button) => button.addEventListener("click", () => showScenario(button.dataset.example)));
+    root.querySelector("[data-copy]").addEventListener("click", () => {
+      hasCopied = true;
+      pcStatus.textContent = "示例配对码已复制";
+    });
+    root.querySelector("[data-paste]").addEventListener("click", () => {
+      if (hasCopied) {
+        field.value = exampleCode;
+        setPhoneStatus("已替换配对码", "点「连接 Windows」继续。", true);
+      } else {
+        setPhoneStatus("等待配对码", "在示意中的 Windows 小窗点「复制配对码」。", true);
+      }
+    });
+    root.querySelector("[data-clear]").addEventListener("click", () => {
+      field.value = "";
+      setPhoneStatus("配对码已清空", "可以粘贴新配对码。", true);
+    });
+    root.querySelector("[data-connect]").addEventListener("click", () => {
+      if (!field.value.trim()) {
+        setPhoneStatus("需要配对码", "先粘贴电脑上的配对码。", false);
+      } else if (scenario === "timeout" || field.value !== exampleCode) {
+        setPhoneStatus(...statuses[scenario], false);
+      } else {
+        setPhoneStatus("手机已配对", "可以开启解锁提醒。", true);
+        pcStatus.textContent = "手机已配对";
+      }
+    });
+  })();
+</script>

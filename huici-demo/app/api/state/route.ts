@@ -14,7 +14,13 @@ function userIdFromRequest(request: Request): string {
 
 function checkOrigin(request: Request): void {
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) throw new SessionError("请在回此页面内进行操作", 403);
+  if (origin && origin !== new URL(request.url).origin) {
+    throw new SessionError("请在回此页面内进行操作", 403);
+  }
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (fetchSite && fetchSite === "cross-site") {
+    throw new SessionError("请在回此页面内进行操作", 403);
+  }
 }
 
 function errorResponse(error: unknown): Response {
@@ -29,8 +35,8 @@ export async function GET(request: Request) {
     const db = getDb();
     const [row] = await db.select().from(attentionStates).where(eq(attentionStates.userId, userId)).limit(1);
     return Response.json(row
-      ? { state: normalizeTime(row.state), revision: row.revision, updatedAt: row.updatedAt }
-      : { state: createInitialState(), revision: 0, updatedAt: 0 },
+      ? { owner: userId, state: normalizeTime(row.state), revision: row.revision, updatedAt: row.updatedAt }
+      : { owner: userId, state: createInitialState(), revision: 0, updatedAt: 0 },
     { headers: responseHeaders });
   } catch (error) {
     return errorResponse(error);
@@ -43,10 +49,13 @@ export async function POST(request: Request) {
     checkOrigin(request);
     const raw = await request.text();
     if (raw.length > 12_000) throw new SessionError("这次内容太长了", 413);
-    let body: { operation?: unknown };
+    let body: { operation?: unknown; expectedOwner?: unknown };
     try { body = JSON.parse(raw); } catch { throw new SessionError("操作内容格式不正确"); }
     if (!body || typeof body !== "object") throw new SessionError("操作内容格式不正确");
     const operation = validateOperation(body.operation);
+    // Older clients retain their queue on 401, but discard operations on other 4xx errors.
+    if (!body.expectedOwner) throw new SessionError("请刷新页面后重新确认账号", 401);
+    if (body.expectedOwner !== userId) throw new SessionError("账号已切换，请重新同步", 412);
     const db = getDb();
 
     // Apply commands to the latest row. A revision guard prevents one device

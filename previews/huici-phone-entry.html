@@ -1,0 +1,237 @@
+<div id="huici-phone-entry" class="viz-dotted-background">
+  <div class="huici-phone" aria-label="安卓解锁体验">
+    <section class="huici-screen huici-lock" data-screen="lock" hidden>
+      <i data-lucide="lock-keyhole" aria-hidden="true"></i>
+      <button type="button" class="huici-primary" data-action="unlock">解锁手机</button>
+    </section>
+
+    <section class="huici-screen huici-prompt" data-screen="prompt">
+      <div>
+        <p class="huici-brand"><i data-lucide="circle-dot" aria-hidden="true"></i> 回此</p>
+        <p class="huici-eyebrow">电脑上的 Codex 正在处理</p>
+        <h2>排查安卓重复提醒</h2>
+        <div class="huici-thought">
+          <p class="huici-eyebrow">想一想</p>
+          <p>手机锁屏再解锁时，怎样判断 Codex 还在处理同一轮任务？</p>
+        </div>
+      </div>
+      <button type="button" class="huici-primary" data-action="continue">继续使用手机</button>
+    </section>
+
+    <section class="huici-screen huici-home" data-screen="home" hidden>
+      <h2>手机桌面</h2>
+      <div class="huici-apps">
+        <button type="button" data-action="wechat">
+          <i data-lucide="message-circle" aria-hidden="true"></i> 微信
+        </button>
+        <button type="button" data-action="camera">
+          <i data-lucide="camera" aria-hidden="true"></i> 相机
+        </button>
+      </div>
+    </section>
+
+    <section class="huici-screen huici-home" data-screen="app" hidden>
+      <h2 data-app-name>相机</h2>
+    </section>
+
+    <div class="huici-system">
+      <button type="button" data-action="back" aria-label="安卓返回">
+        <i data-lucide="chevron-left" aria-hidden="true"></i> 返回
+      </button>
+    </div>
+    <span class="huici-announcement" data-announcement role="status"></span>
+  </div>
+  <div class="huici-controls" aria-label="预览操作">
+    <button type="button" data-action="lock">锁屏</button>
+    <button type="button" data-action="new">模拟新一轮任务</button>
+  </div>
+</div>
+
+<style>
+  #huici-phone-entry {
+    --phone-frame: light-dark(#d6ded9, #34453d);
+    --phone-surface: light-dark(#f9fbf8, #151d19);
+    --phone-text: light-dark(#14281f, #e6eee8);
+    --phone-muted: light-dark(#51675a, #a5b8aa);
+    --phone-tint: light-dark(#e8f1e9, #23362c);
+    --phone-primary: light-dark(#24513e, #b5dfc5);
+    --phone-on-primary: light-dark(#fff, #172e22);
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 16px 8px 8px;
+    color: var(--phone-text);
+    font-family: system-ui, "Microsoft YaHei UI", sans-serif;
+  }
+  #huici-phone-entry [hidden] { display: none; }
+  #huici-phone-entry .huici-phone {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    width: min(100%, 344px);
+    min-height: 428px;
+    border: 1px solid var(--phone-frame);
+    border-radius: 28px;
+    background: var(--phone-surface);
+    box-shadow: 0 14px 36px light-dark(#24443619, #0005);
+  }
+  #huici-phone-entry .huici-screen { padding: 23px 24px 12px; }
+  #huici-phone-entry .huici-prompt {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  #huici-phone-entry h2 {
+    color: var(--phone-text);
+    font-size: 24px;
+    line-height: 1.3;
+    margin: 0;
+  }
+  #huici-phone-entry p { margin: 0; }
+  #huici-phone-entry .huici-brand {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 30px;
+    color: var(--phone-primary);
+    font-size: 14px;
+    font-weight: 650;
+  }
+  #huici-phone-entry .huici-eyebrow {
+    color: var(--phone-muted);
+    font-size: 13px;
+    margin-bottom: 7px;
+  }
+  #huici-phone-entry .huici-thought {
+    margin-top: 22px;
+    padding: 14px 15px;
+    border-radius: 16px;
+    background: var(--phone-tint);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  #huici-phone-entry button {
+    min-height: 44px;
+    padding: 0 10px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+  #huici-phone-entry button:focus-visible {
+    outline: 2px solid var(--phone-primary);
+    outline-offset: 3px;
+  }
+  #huici-phone-entry .huici-primary {
+    min-height: 48px;
+    padding: 8px 14px;
+    border-radius: 14px;
+    background: var(--phone-primary);
+    color: var(--phone-on-primary);
+    font-size: 15px;
+    font-weight: 650;
+  }
+  #huici-phone-entry .huici-lock,
+  #huici-phone-entry .huici-home {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 20px;
+  }
+  #huici-phone-entry .huici-apps,
+  #huici-phone-entry .huici-controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  #huici-phone-entry .huici-apps button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    border-radius: 12px;
+    background: var(--phone-tint);
+  }
+  #huici-phone-entry .huici-system {
+    grid-row: 2;
+    display: flex;
+    padding: 0 12px;
+  }
+  #huici-phone-entry .huici-system button {
+    display: flex;
+    align-items: center;
+  }
+  #huici-phone-entry .huici-system button,
+  #huici-phone-entry .huici-controls button {
+    color: var(--phone-muted);
+    font-size: 13px;
+  }
+  #huici-phone-entry .huici-announcement {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>
+
+<script>
+  (() => {
+    const root = document.getElementById("huici-phone-entry");
+    const screens = [...root.querySelectorAll("[data-screen]")];
+    const announcement = root.querySelector("[data-announcement]");
+    const appName = root.querySelector("[data-app-name]");
+    const button = (action) => root.querySelector(`[data-action="${action}"]`);
+    let activeScreen = "prompt";
+    let resumeScreen = "app";
+    let hasPrompted = true;
+
+    function show(screen, message, action) {
+      activeScreen = screen;
+      screens.forEach((view) => { view.hidden = view.dataset.screen !== screen; });
+      button("back").style.visibility = screen === "prompt" || screen === "app" ? "visible" : "hidden";
+      announcement.textContent = message;
+      button(action).focus();
+    }
+
+    function resume() {
+      if (resumeScreen === "app") {
+        show("app", `已回到${appName.textContent}`, "back");
+      } else {
+        show("home", "已进入手机桌面", "wechat");
+      }
+    }
+
+    function lock() {
+      if (activeScreen === "home" || activeScreen === "app") resumeScreen = activeScreen;
+      show("lock", "手机已锁屏", "unlock");
+    }
+
+    button("unlock").addEventListener("click", () => {
+      if (hasPrompted) {
+        resume();
+      } else {
+        hasPrompted = true;
+        show("prompt", "显示当前 Codex 任务", "continue");
+      }
+    });
+    button("continue").addEventListener("click", resume);
+    button("back").addEventListener("click", () => {
+      if (activeScreen === "prompt") resume();
+      else if (activeScreen === "app") show("home", "已返回手机桌面", "wechat");
+    });
+    button("lock").addEventListener("click", lock);
+    button("new").addEventListener("click", () => {
+      hasPrompted = false;
+      lock();
+    });
+    for (const [action, name] of [["wechat", "微信"], ["camera", "相机"]]) {
+      button(action).addEventListener("click", () => {
+        appName.textContent = name;
+        show("app", `已打开${name}`, "back");
+      });
+    }
+  })();
+</script>

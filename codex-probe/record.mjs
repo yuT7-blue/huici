@@ -42,7 +42,23 @@ function saveEvent(directory, entry) {
   }
 }
 
-export function readObservations(directory = stateDir) {
+export function clearObservations(directory = stateDir) {
+  let files;
+  try {
+    files = readdirSync(directory);
+  } catch (error) {
+    if (error.code === "ENOENT") return 0;
+    throw error;
+  }
+  let removed = 0;
+  for (const name of files.filter(name => name.endsWith(".json") || name.endsWith(".tmp"))) {
+    rmSync(join(directory, name), { force: true });
+    removed += 1;
+  }
+  return removed;
+}
+
+export function readObservations(directory = stateDir, { latest = false } = {}) {
   const turns = new Map();
   const missingIds = {};
   let files;
@@ -53,13 +69,21 @@ export function readObservations(directory = stateDir) {
     files = [];
   }
   for (const name of files.filter(name => name.endsWith(".json"))) {
-    const { turn, event, observedAt, hasPrompt } = JSON.parse(readFileSync(join(directory, name), "utf8"));
+    let parsed;
+    try {
+      parsed = JSON.parse(readFileSync(join(directory, name), "utf8"));
+    } catch {
+      continue;
+    }
+    if (!parsed || typeof parsed !== "object" || !events.has(parsed.event)) continue;
+    const { turn, event, observedAt, hasPrompt } = parsed;
     if (!turn) {
       missingIds[event] = (missingIds[event] ?? 0) + 1;
       continue;
     }
     const entry = turns.get(turn) ?? { turn, observed: {}, hasPrompt: false };
-    entry.observed[event] = Math.min(entry.observed[event] ?? Infinity, observedAt);
+    const previous = entry.observed[event] ?? observedAt;
+    entry.observed[event] = latest ? Math.max(previous, observedAt) : Math.min(previous, observedAt);
     entry.hasPrompt ||= Boolean(hasPrompt);
     turns.set(turn, entry);
   }
@@ -70,6 +94,8 @@ if (import.meta.main) {
   try {
     if (process.argv[2] === "status") {
       console.log(JSON.stringify(readObservations(), null, 2));
+    } else if (process.argv[2] === "clear") {
+      console.log(JSON.stringify({ cleared: clearObservations() }, null, 2));
     } else {
       const chunks = [];
       for await (const chunk of process.stdin) chunks.push(chunk);

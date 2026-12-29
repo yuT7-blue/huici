@@ -1,0 +1,249 @@
+<div id="huici-wechat-preview" class="viz-dotted-background">
+  <div class="huici-phone" data-active-screen="prompt" aria-label="回此安卓体验">
+    <div class="huici-brand"><span></span> 回此</div>
+
+    <div class="huici-screen huici-prompt" data-screen="prompt">
+      <div class="huici-task" aria-label="提示内容">
+        <p class="huici-eyebrow">电脑上的 Codex 正在处理</p>
+        <h2>排查安卓重复提醒</h2>
+        <div class="huici-thought">
+          <p class="huici-thought-label">想一想</p>
+          <p class="huici-thought-text">你退出微信再打开时，同一轮 Codex 任务还应该提醒吗？</p>
+        </div>
+      </div>
+      <button type="button" class="huici-primary" data-action="continue">继续打开微信</button>
+    </div>
+
+    <div class="huici-screen huici-destination" data-screen="home" hidden>
+      <h2>手机桌面</h2>
+      <button type="button" class="huici-launch" data-action="open">
+        <i data-lucide="message-circle" aria-hidden="true"></i>
+        微信
+      </button>
+    </div>
+
+    <div class="huici-screen huici-destination" data-screen="wechat" hidden>
+      <i data-lucide="message-circle" aria-hidden="true"></i>
+      <h2>已进入微信</h2>
+    </div>
+
+    <div class="huici-system" aria-label="安卓系统导航">
+      <button type="button" class="huici-back" data-action="back" aria-label="安卓返回">
+        <i data-lucide="chevron-left" aria-hidden="true"></i>
+        <span>返回</span>
+      </button>
+    </div>
+    <span class="huici-announcement" data-announcement role="status"></span>
+  </div>
+  <button type="button" class="huici-replay" data-action="replay">模拟新一轮任务</button>
+</div>
+
+<style>
+  #huici-wechat-preview {
+    --phone-frame: light-dark(#d6ded9, #34453d);
+    --phone-surface: light-dark(#f9fbf8, #151d19);
+    --phone-text: light-dark(#14281f, #e6eee8);
+    --phone-muted: light-dark(#51675a, #a5b8aa);
+    --phone-tint: light-dark(#e8f1e9, #23362c);
+    --phone-primary: light-dark(#24513e, #b5dfc5);
+    --phone-on-primary: light-dark(#fff, #172e22);
+    color: var(--phone-text);
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    padding: 16px 8px 10px;
+    font-family: system-ui, "Microsoft YaHei UI", sans-serif;
+  }
+  #huici-wechat-preview [hidden] { display: none; }
+  #huici-wechat-preview .huici-phone {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    width: min(100%, 344px);
+    min-height: 443px;
+    border: 1px solid var(--phone-frame);
+    border-radius: 28px;
+    background: var(--phone-surface);
+    box-shadow: 0 14px 36px light-dark(#24443619, #0005);
+  }
+  #huici-wechat-preview .huici-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 20px 24px 4px;
+    color: var(--phone-primary);
+    font-size: 14px;
+    font-weight: 650;
+  }
+  #huici-wechat-preview .huici-brand span {
+    width: 11px;
+    height: 11px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+  }
+  #huici-wechat-preview .huici-phone:not([data-active-screen="prompt"]) .huici-brand {
+    visibility: hidden;
+  }
+  #huici-wechat-preview .huici-screen { padding: 22px 24px 12px; }
+  #huici-wechat-preview .huici-prompt {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 22px;
+  }
+  #huici-wechat-preview .huici-task { padding-top: 18px; }
+  #huici-wechat-preview .huici-eyebrow {
+    color: var(--phone-muted);
+    font-size: 13px;
+    margin: 0 0 8px;
+  }
+  #huici-wechat-preview h2 {
+    color: var(--phone-text);
+    font-size: 24px;
+    font-weight: 650;
+    line-height: 1.3;
+    margin: 0;
+  }
+  #huici-wechat-preview .huici-thought {
+    background: var(--phone-tint);
+    border-radius: 16px;
+    margin-top: 24px;
+    padding: 15px 16px 16px;
+  }
+  #huici-wechat-preview .huici-thought-label {
+    color: var(--phone-muted);
+    font-size: 12px;
+    margin: 0 0 6px;
+  }
+  #huici-wechat-preview .huici-thought-text {
+    font-size: 16px;
+    line-height: 1.65;
+    margin: 0;
+  }
+  #huici-wechat-preview button {
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    min-height: 44px;
+  }
+  #huici-wechat-preview button:focus-visible {
+    outline: 2px solid var(--phone-primary);
+    outline-offset: 3px;
+  }
+  #huici-wechat-preview .huici-primary {
+    background: var(--phone-primary);
+    border-radius: 14px;
+    color: var(--phone-on-primary);
+    font-size: 15px;
+    font-weight: 650;
+    min-height: 48px;
+    padding: 8px 12px;
+  }
+  #huici-wechat-preview .huici-system {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 14px;
+    color: var(--phone-muted);
+  }
+  #huici-wechat-preview .huici-back {
+    display: flex;
+    align-items: center;
+    padding: 0 4px;
+    font-size: 12px;
+  }
+  #huici-wechat-preview .huici-announcement {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  #huici-wechat-preview .huici-destination {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 14px;
+  }
+  #huici-wechat-preview .huici-destination > svg { color: var(--phone-primary); }
+  #huici-wechat-preview .huici-launch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 18px;
+    border-radius: 12px;
+    background: var(--phone-tint);
+  }
+  #huici-wechat-preview .huici-replay {
+    color: var(--phone-muted);
+    font-size: 13px;
+    padding: 0 12px;
+  }
+</style>
+
+<script>
+  (() => {
+    const root = document.getElementById("huici-wechat-preview");
+    const phone = root.querySelector(".huici-phone");
+    const screens = [...root.querySelectorAll("[data-screen]")];
+    const announce = root.querySelector("[data-announcement]");
+    const task = root.querySelector(".huici-task");
+    const thought = root.querySelector(".huici-thought");
+    const thoughtText = root.querySelector(".huici-thought-text");
+    let hasPrompted = true;
+
+    function show(screen, message, focusAction) {
+      phone.dataset.activeScreen = screen;
+      screens.forEach((view) => { view.hidden = view.dataset.screen !== screen; });
+      announce.textContent = message;
+      root.querySelector(`[data-action="${focusAction}"]`).focus();
+    }
+
+    function openWeChat() {
+      if (hasPrompted) {
+        show("wechat", "已进入微信", "back");
+        return;
+      }
+      hasPrompted = true;
+      show("prompt", "显示当前 Codex 任务", "continue");
+    }
+
+    function goBack() {
+      if (phone.dataset.activeScreen !== "home") show("home", "已返回手机桌面", "open");
+    }
+
+    root.querySelector('[data-action="continue"]').addEventListener("click", openWeChat);
+    root.querySelector('[data-action="open"]').addEventListener("click", openWeChat);
+    root.querySelector('[data-action="back"]').addEventListener("click", goBack);
+    root.querySelector('[data-action="replay"]').addEventListener("click", () => {
+      hasPrompted = false;
+      show("home", "新一轮任务已开始", "open");
+    });
+    root.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") goBack();
+    });
+
+    if (globalThis.Tweak) {
+      const examples = {
+        "项目问题": "你退出微信再打开时，同一轮 Codex 任务还应该提醒吗？",
+        "思考方向": "先想想重复提示发生在哪一步：第一次打开微信，还是退出来再进？"
+      };
+      const state = { content: "项目问题" };
+      const tweak = new Tweak({
+        container: task,
+        onChange() {
+          const text = examples[state.content];
+          thought.hidden = !text;
+          thoughtText.textContent = text || "";
+        }
+      });
+      tweak.addSelect(state, "content", {
+        label: "提示内容",
+        options: ["项目问题", "思考方向", "仅任务简称"]
+      });
+    }
+  })();
+</script>

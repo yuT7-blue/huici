@@ -1,4 +1,5 @@
 /.codex/
+/.knownPackages
 /draft_*/
 __pycache__/
 .DS_Store

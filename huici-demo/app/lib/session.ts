@@ -270,3 +270,31 @@ export function applyOperation(state: AttentionState, input: Operation, serverNo
   next.recentOperations = [...next.recentOperations.slice(-99), operation.id];
   return next;
 }
+
+export function reconcilePending(
+  baseState: AttentionState,
+  queue: readonly Operation[],
+  now = Date.now(),
+): { state: AttentionState; remaining: Operation[] } {
+  let state = normalizeTime(baseState, now);
+  const remaining: Operation[] = [];
+  for (const operation of queue) {
+    try {
+      state = applyOperation(state, operation, now);
+      remaining.push(operation);
+    } catch {
+      // Drop stale queued operations that conflict with newer authoritative state.
+    }
+  }
+  return { state, remaining };
+}
+
+export function computeOperationTimestamp(
+  sessionLastEventAt: number | null | undefined,
+  now = Date.now(),
+): number {
+  if (typeof sessionLastEventAt === "number" && sessionLastEventAt > now) {
+    return Math.min(sessionLastEventAt, now + 4 * 60_000);
+  }
+  return now;
+}

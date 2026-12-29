@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import * as React from "react";
+import { createRoot } from "react-dom/client";
 import ts from "typescript";
 import * as session from "../app/lib/session.ts";
 
@@ -49,7 +51,7 @@ function request(user, operation, extra = {}) {
   return new Request("https://huici.test/api/state", {
     method: operation ? "POST" : "GET",
     headers: { ...(user ? { "oai-authenticated-user-id": user } : {}), ...(operation ? { "content-type": "application/json", origin: "https://huici.test" } : {}), ...extra.headers },
-    ...(operation ? { body: JSON.stringify({ operation, ...extra.body }) } : {}),
+    ...(operation ? { body: JSON.stringify({ operation, expectedOwner: user, ...extra.body }) } : {}),
   });
 }
 
@@ -73,6 +75,17 @@ test("user identity comes from the trusted header, never from posted userId", as
   assert.equal(alice.state.session.title, "私人的方案");
   assert.equal(bob.state.session, null);
   assert.equal(bob.state.notes.length, 0);
+});
+
+test("a queued write cannot follow a login change between GET and POST", async () => {
+  const api = setup();
+  const alice = await (await api.GET(request("alice"))).json();
+  const note = { id: "offline", type: "add-note", payload: { text: "只属于原账户" } };
+  assert.equal((await api.POST(request("bob", note, { body: { expectedOwner: alice.owner } }))).status, 412);
+  assert.equal((await api.POST(request("bob", note, { body: { expectedOwner: undefined } }))).status, 401);
+  assert.equal((await api.POST(request("alice", note, { body: { expectedOwner: alice.owner } }))).status, 200);
+  assert.equal((await (await api.GET(request("alice"))).json()).owner, alice.owner);
+  assert.deepEqual((await (await api.GET(request("bob"))).json()).state.notes, []);
 });
 
 test("a second device receives saved state, and retries do not duplicate operations", async () => {
@@ -125,6 +138,7 @@ test("another account cannot update or delete an owner's notes", async () => {
 test("cross-origin writes and malformed operations are rejected", async () => {
   const api = setup();
   assert.equal((await api.POST(request("alice", start("one"), { headers: { origin: "https://other.test" } }))).status, 403);
+  assert.equal((await api.POST(request("alice", start("one"), { headers: { origin: "https://huici.test", "sec-fetch-site": "cross-site" } }))).status, 403);
   assert.equal((await api.POST(request("alice", { id: "one", type: "nope" }))).status, 400);
   const badJson = new Request("https://huici.test/api/state", { method: "POST", headers: { "oai-authenticated-user-id": "alice" }, body: "{" });
   assert.equal((await api.POST(badJson)).status, 400);
@@ -171,4 +185,126 @@ test("exhausted concurrent write retries return a retriable status", async () =>
   assert.match((await response.json()).error, /自动重试/);
   assert.equal(api.rows.get("alice").revision, 1);
   assert.equal(api.rows.get("alice").state.notes.length, 0);
+});
+
+// Run the real hook and route with browser storage and authenticated requests in memory.
+function browser(t) {
+  const api = setup();
+  const cache = new Map();
+  const window = Object.assign(new EventTarget(), { setInterval, clearInterval, HTMLIFrameElement: class {} });
+  const document = Object.assign(new EventTarget(), { nodeType: 9, defaultView: window, visibilityState: "visible" });
+  globalThis.window = window;
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  const client = { user: "alice", offline: false, cache, api, window, writes: [] };
+  const fetch = async (_, options) => {
+    if (client.offline) throw new Error("offline");
+    if (options.method === "POST") {
+      const body = JSON.parse(options.body);
+      client.writes.push(client.user);
+      return api.POST(request(client.user, body.operation, { body: { expectedOwner: body.expectedOwner } }));
+    }
+    const response = await api.GET(request(client.user));
+    if (client.afterGet) await client.afterGet();
+    return response;
+  };
+  const source = readFileSync(new URL("../app/lib/use-attention.ts", import.meta.url), "utf8");
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  });
+  const exports = {};
+  vm.runInNewContext(outputText, {
+    exports, require: name => name === "react" ? React : session, window, document, fetch, crypto, AbortSignal, AbortController,
+    localStorage: { getItem: key => cache.get(key) ?? null, setItem: (key, value) => cache.set(key, value) },
+  });
+  function App() {
+    client.view = exports.useAttention();
+    return null;
+  }
+  const root = createRoot(document);
+  t.after(async () => {
+    await React.act(async () => root.unmount());
+    delete globalThis.window;
+    delete globalThis.IS_REACT_ACT_ENVIRONMENT;
+  });
+  let page = 0;
+  client.open = () => React.act(async () => root.render(React.createElement(App, { key: ++page })));
+  client.add = (text) => React.act(async () => { assert.ok(client.view.dispatch("add-note", { text })); });
+  return client;
+}
+
+test("offline notes stay with their owner through logout, account changes and reload", async t => {
+  const client = browser(t);
+  await client.open();
+  client.offline = true;
+  await client.add("Alice offline");
+  client.offline = false;
+  client.user = null;
+  await client.open();
+  assert.equal(client.view.state.notes.length, 0);
+  await client.add("Guest");
+  client.user = "bob";
+  await client.open();
+  assert.equal(client.view.state.notes.length, 0);
+  assert.deepEqual(client.writes, []);
+  client.user = "alice";
+  await client.open();
+  assert.equal(client.view.state.notes[0].text, "Alice offline");
+  assert.deepEqual(client.writes, ["alice"]);
+  client.user = null;
+  await React.act(() => client.view.synchronize());
+  assert.equal(client.view.state.notes[0].text, "Guest");
+});
+
+test("a late response from before refocus cannot restore a previous account", async t => {
+  const client = browser(t);
+  await client.open();
+  await client.add("Alice");
+  const delayed = Promise.withResolvers();
+  const waiting = Promise.withResolvers();
+  client.afterGet = () => {
+    client.afterGet = null;
+    waiting.resolve();
+    return delayed.promise;
+  };
+  const old = client.view.synchronize();
+  await waiting.promise;
+  client.user = "bob";
+  await React.act(async () => { client.window.dispatchEvent(new Event("focus")); });
+  await React.act(async () => { delayed.resolve(); await old; });
+  assert.equal(client.view.state.notes.length, 0);
+  await client.add("Bob");
+  assert.deepEqual(client.writes, ["alice", "bob"]);
+  assert.equal(client.view.state.notes[0].text, "Bob");
+});
+
+test("an account change during upload preserves the old queue for its owner", async t => {
+  const client = browser(t);
+  await client.open();
+  client.afterGet = () => { client.user = "bob"; client.afterGet = null; };
+  await client.add("Alice draft");
+  assert.equal(client.view.state.notes.length, 0);
+  await React.act(() => client.view.synchronize());
+  assert.equal(client.view.state.notes.length, 0);
+  client.user = "alice";
+  await React.act(() => client.view.synchronize());
+  const saved = await (await client.api.GET(request("alice"))).json();
+  assert.deepEqual(saved.state.notes.map(note => note.text), ["Alice draft"]);
+  assert.equal(client.view.state.notes[0].text, "Alice draft");
+});
+
+test("unowned legacy storage is neither shown nor submitted, even on a cold offline load", async t => {
+  const client = browser(t);
+  const op = { id: "legacy", type: "add-note", payload: { text: "unknown owner" } };
+  const legacy = JSON.stringify({ state: session.applyOperation(session.createInitialState(), op), pending: [op] });
+  client.cache.set("huici-workspace-v1", legacy);
+  client.offline = true;
+  await client.open();
+  assert.equal(client.view.ready, false);
+  assert.equal(client.view.state.notes.length, 0);
+  client.offline = false;
+  await React.act(() => client.view.synchronize());
+  assert.equal(client.view.ready, true);
+  assert.equal(client.view.state.notes.length, 0);
+  assert.deepEqual(client.writes, []);
+  assert.equal(client.cache.get("huici-workspace-v1"), legacy);
 });
